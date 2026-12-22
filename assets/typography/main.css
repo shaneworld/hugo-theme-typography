@@ -20,6 +20,7 @@
   unicode-range:U+3000-303F,U+3400-9FFF,U+F900-FAFF,U+FF00-FFEF;
 }
 :root {
+  color-scheme:light;
   --paper:#fdfcf8; --ink:#233b5c; --text:#334961; --muted:#607187;
   --grid:#415f8010; --line:#304c6a2c; --seal:#b44434; --block:#263e5f;
   --code-bg:#f6f5ef; --keyword:#ae392c; --string:#00745c; --number:#a45302;
