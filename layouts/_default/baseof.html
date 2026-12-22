@@ -7,15 +7,18 @@
 <meta name="description" content="{{ or .Description (.Summary | plainify) site.Params.description site.Title }}">
 <link rel="canonical" href="{{ .Permalink }}">
 {{ with site.Home.OutputFormats.Get "rss" }}<link rel="alternate" type="application/rss+xml" href="{{ .RelPermalink }}">{{ end }}
-<script>try{document.documentElement.dataset.mode=localStorage.getItem('typography-mode')||''}catch{}</script>
-<link rel="stylesheet" href="{{ "typography/main.css" | relURL }}">
-<script defer src="{{ "typography/main.js" | relURL }}"></script>
+{{ $mode := resources.Get "typography/mode.ts" | js.Build (dict "target" "es2020" "minify" true) }}
+<script>{{ $mode.Content | safeJS }}</script>
+{{ $css := resources.Get "typography/main.css" | fingerprint }}
+{{ $js := resources.Get "typography/main.ts" | js.Build (dict "target" "es2020" "minify" hugo.IsProduction) | fingerprint }}
+<link rel="stylesheet" href="{{ $css.RelPermalink }}">
+<script defer src="{{ $js.RelPermalink }}"></script>
 </head>
 <body>
 <a class="skip" href="#main">跳到正文</a>
 <div class="sheet">
 <aside>
-<a class="brand" href="{{ site.Home.RelPermalink }}"><strong>{{ site.Title }}</strong>{{ with site.Params.subtitle }}<i>{{ . }}</i>{{ end }}{{ with site.Params.seal }}<span>{{ . }}</span>{{ end }}</a>
+<a class="brand{{ if findRE `^\p{Han}{2}$` site.Title }} brand-short{{ end }}" href="{{ site.Home.RelPermalink }}"><strong>{{ site.Title }}</strong>{{ with site.Params.subtitle }}<i>{{ . }}</i>{{ end }}{{ with site.Params.seal }}<span>{{ . }}</span>{{ end }}</a>
 <nav aria-label="主导航">
 {{ if site.Menus.main }}
 {{ range site.Menus.main }}<a href="{{ .URL | relURL }}" {{ if $.IsMenuCurrent "main" . }}aria-current="page"{{ end }}>{{ .Name }}</a>{{ end }}
@@ -28,7 +31,9 @@
 </nav>
 <div class="tools">
 {{ if ne site.Params.search false }}{{ $index := resources.FromString "typography/search.json" (partialCached "index.json" site.Home | string) | fingerprint }}<button id="find" data-url="{{ $index.RelPermalink }}" aria-label="搜索文章" title="搜索文章 (/)">{{ partial "icon.html" "search" }}</button>{{ end }}
-<button id="mode" aria-label="切换深浅色" title="切换深浅色">{{ partial "icon.html" "moon" }}{{ partial "icon.html" "sun" }}</button>
+<button type="button" id="mode" aria-label="切换外观">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v13H3zM12 17v4m-5 0h10"/></svg>
+</button>
 {{ with site.Home.OutputFormats.Get "rss" }}<a href="{{ .RelPermalink }}" aria-label="RSS 订阅" title="RSS 订阅">{{ partial "icon.html" "rss" }}</a>{{ end }}
 </div>
 <footer>© {{ now.Year }} {{ site.Params.author | default site.Title }}<br>Hugo · <a href="https://github.com/sumimakito/hexo-theme-typography">Typography</a></footer>

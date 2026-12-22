@@ -1,0 +1,12 @@
+{{- $src := .Destination -}}
+{{- if hasPrefix $src "gallery/" -}}
+  {{- with site.Params.imageBaseURL -}}
+    {{- $src = printf "%s/%s" (strings.TrimSuffix "/" .) (strings.TrimPrefix "gallery/" $src) -}}
+  {{- else -}}
+    {{- $src = relURL $src -}}
+  {{- end -}}
+{{- else if not (urls.Parse $src).IsAbs -}}
+  {{- with .Page.Resources.Get $src -}}{{ $src = .RelPermalink }}{{- end -}}
+{{- end -}}
+<img src="{{ $src }}" alt="{{ .PlainText }}" loading="lazy" decoding="async"{{ with .Title }} title="{{ . }}"{{ end }}>
+{{- /* Trim trailing whitespace */ -}}

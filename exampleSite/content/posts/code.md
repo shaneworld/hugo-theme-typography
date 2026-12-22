@@ -46,3 +46,9 @@ console.log(`今天走了 ${total.toFixed(2)} km`);
 ```css
 .route { background: linear-gradient(90deg, #233b5c 0%, #385a7a 20%, #7598ac 40%, #c7d4cd 60%, #e6c298 80%, #b44434 100%); }
 ```
+
+## Bash · 统计记录
+
+```bash
+printf '%s\n' 0.85 1.20 2.45 | awk '{ sum += $1 } END { print sum }'
+```

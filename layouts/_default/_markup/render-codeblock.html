@@ -1,0 +1,13 @@
+{{- $lang := lower .Type -}}
+{{- $labels := dict "js" "JavaScript" "javascript" "JavaScript" "ts" "TypeScript" "py" "Python" "python" "Python" "bash" "Bash" "sh" "Shell" "json" "JSON" "css" "CSS" "html" "HTML" "go" "Go" "yaml" "YAML" "sql" "SQL" -}}
+<pre class="listing chroma"><span class="code-tools">
+    <span class="language">{{ index $labels $lang | default ($lang | default "Text") }}</span>
+    <button type="button" hidden class="copy">{{ partial "icon.html" "duplicate" }}{{ partial "icon.html" "check" }}<span aria-live="polite">复制</span></button>
+  </span>
+  {{- if transform.CanHighlight $lang -}}
+    {{- $result := transform.HighlightCodeBlock . (dict "noClasses" false "lineNumbersInTable" false) -}}
+    <code class="language-{{ $lang }}" data-lang="{{ $lang }}" tabindex="0">{{ $result.Inner }}</code>
+  {{- else -}}
+    <code tabindex="0">{{ .Inner }}</code>
+  {{- end -}}
+</pre>
