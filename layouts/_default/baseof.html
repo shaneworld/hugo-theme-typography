@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="{{ site.Language.LanguageCode | default "zh-CN" }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ if not .IsHome }}{{ .Title }} · {{ end }}{{ site.Title }}</title>
+<meta name="description" content="{{ or .Description (.Summary | plainify) site.Params.description site.Title }}">
+<link rel="canonical" href="{{ .Permalink }}">
+{{ with site.Home.OutputFormats.Get "rss" }}<link rel="alternate" type="application/rss+xml" href="{{ .RelPermalink }}">{{ end }}
+<script>try{document.documentElement.dataset.mode=localStorage.getItem('typography-mode')||''}catch{}</script>
+<link rel="stylesheet" href="{{ "typography/main.css" | relURL }}">
+<script defer src="{{ "typography/main.js" | relURL }}"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<div class="sheet">
+<aside>
+<a class="brand" href="{{ site.Home.RelPermalink }}"><strong>{{ site.Title }}</strong>{{ with site.Params.subtitle }}<i>{{ . }}</i>{{ end }}{{ with site.Params.seal }}<span>{{ . }}</span>{{ end }}</a>
+<nav aria-label="主导航">
+{{ if site.Menus.main }}
+{{ range site.Menus.main }}<a href="{{ .URL | relURL }}" {{ if $.IsMenuCurrent "main" . }}aria-current="page"{{ end }}>{{ .Name }}</a>{{ end }}
+{{ else }}
+{{ $current := .RelPermalink }}
+{{ range slice "/" "/archives" "/tags" "/about" }}
+{{ with site.GetPage . }}<a href="{{ .RelPermalink }}" {{ if eq $current .RelPermalink }}aria-current="page"{{ end }}>{{ if .IsHome }}首页{{ else if eq .Kind "taxonomy" }}标签{{ else }}{{ .Title }}{{ end }}</a>{{ end }}
+{{ end }}
+{{ end }}
+</nav>
+<div class="tools">
+{{ if ne site.Params.search false }}{{ $index := resources.FromString "typography/search.json" (partialCached "index.json" site.Home | string) | fingerprint }}<button id="find" data-url="{{ $index.RelPermalink }}" aria-label="搜索文章" title="搜索文章 (/)">{{ partial "icon.html" "search" }}</button>{{ end }}
+<button id="mode" aria-label="切换深浅色" title="切换深浅色">{{ partial "icon.html" "moon" }}{{ partial "icon.html" "sun" }}</button>
+{{ with site.Home.OutputFormats.Get "rss" }}<a href="{{ .RelPermalink }}" aria-label="RSS 订阅" title="RSS 订阅">{{ partial "icon.html" "rss" }}</a>{{ end }}
+</div>
+<footer>© {{ now.Year }} {{ site.Params.author | default site.Title }}<br>Hugo · <a href="https://github.com/sumimakito/hexo-theme-typography">Typography</a></footer>
+</aside>
+<main id="main">{{ block "main" . }}{{ end }}</main>
+</div>
+<dialog aria-label="搜索文章"><form method="dialog"><input type="search" autofocus placeholder="搜索标题、正文或标签…" aria-label="关键词"><button aria-label="关闭">×</button></form><div id="results" aria-live="polite"></div></dialog>
+</body></html>

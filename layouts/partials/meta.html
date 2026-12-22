@@ -1,0 +1,5 @@
+<div class="meta">
+<time datetime="{{ .Date.Format "2006-01-02" }}">{{ partial "icon.html" "calendar" }}{{ .Date.Format "2006-01-02" }}</time>
+{{ range .GetTerms "categories" }}<a href="{{ .RelPermalink }}">{{ partial "icon.html" "folder" }}{{ .LinkTitle }}</a>{{ end }}
+<span>{{ partial "icon.html" "clock" }}{{ .ReadingTime }} 分钟</span>
+</div>

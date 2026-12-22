@@ -1,0 +1,11 @@
+{{ define "main" }}
+{{ $post := in (partial "posts.html" .) . }}
+<article>
+<h1>{{ .Title }}</h1>
+{{ if $post }}{{ partial "meta.html" . }}<progress max="1" value="0" aria-label="阅读进度"></progress>{{ end }}
+{{ if and (ne .Params.toc false) (findRE "<li>" .TableOfContents) }}<details><summary>文章目录</summary>{{ .TableOfContents }}</details>{{ end }}
+<div class="prose">{{ .Content }}</div>
+<div class="tags">{{ range .GetTerms "tags" }}<a href="{{ .RelPermalink }}"># {{ .LinkTitle }}</a>{{ end }}</div>
+</article>
+{{ if $post }}<nav class="neighbors">{{ with .PrevInSection }}<a href="{{ .RelPermalink }}">← {{ .Title }}</a>{{ end }}{{ with .NextInSection }}<a href="{{ .RelPermalink }}">{{ .Title }} →</a>{{ end }}</nav>{{ end }}
+{{ end }}

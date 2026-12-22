@@ -1,0 +1,15 @@
+baseURL = "https://example.org/"
+languageCode = "zh-CN"
+title = "纸上漫游"
+theme = "hugo-theme-typography"
+hasCJKLanguage = true
+[pagination]
+pagerSize = 4
+[params]
+subtitle = "Paper Walk"
+author = "Shane"
+seal = "试刊"
+[markup.highlight]
+style = "dracula"
+[markup.goldmark.parser]
+wrapStandAloneImageWithinParagraph = false

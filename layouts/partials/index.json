@@ -1,0 +1,5 @@
+{{- $data := slice -}}
+{{- range partial "posts.html" . -}}
+{{- $data = $data | append (dict "title" .Title "url" .RelPermalink "body" .Plain "tags" .Params.tags) -}}
+{{- end -}}
+{{- $data | jsonify | safeJS -}}

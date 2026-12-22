@@ -1,0 +1,4 @@
+{{ define "main" }}
+<h1>{{ if eq .Data.Singular "tag" }}标签{{ else }}分类{{ end }}</h1>
+<div class="tags">{{ range .Data.Terms.ByCount }}<a href="{{ .Page.RelPermalink }}">{{ .Page.Title }} <sup>{{ .Count }}</sup></a>{{ end }}</div>
+{{ end }}

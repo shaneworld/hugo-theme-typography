@@ -1,0 +1,18 @@
+{{ define "main" }}
+{{ if not .IsHome }}<h1>{{ .Title }}</h1>{{ .Content }}{{ end }}
+{{ $pages := .Pages }}
+{{ if .IsHome }}{{ $pages = partial "posts.html" . }}{{ end }}
+{{ $pager := .Paginate $pages }}
+{{ range $pager.Pages }}
+<article class="entry">
+<h2><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
+{{ partial "meta.html" . }}
+<p>{{ or .Description (.Summary | plainify | htmlUnescape | truncate 135) }}</p>
+</article>
+{{ else }}<p>还没有文章。</p>{{ end }}
+{{ if gt $pager.TotalPages 1 }}<nav class="pager" aria-label="分页">
+{{ with $pager.Prev }}<a href="{{ .URL }}" aria-label="上一页">←</a>{{ end }}
+{{ range $pager.Pagers }}<a href="{{ .URL }}" {{ if eq . $pager }}aria-current="page"{{ end }}>{{ .PageNumber }}</a>{{ end }}
+{{ with $pager.Next }}<a href="{{ .URL }}" aria-label="下一页">→</a>{{ end }}
+</nav>{{ end }}
+{{ end }}
