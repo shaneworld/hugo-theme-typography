@@ -2,6 +2,7 @@ interface SearchEntry {
   title: string
   url: string
   text: string
+  metadata: string
 }
 
 function parseEntry(value: unknown): SearchEntry {
@@ -16,6 +17,10 @@ function parseEntry(value: unknown): SearchEntry {
   return {
     title: value.title,
     url: value.url,
+    metadata: [
+      'date' in value && typeof value.date === 'string' ? value.date : '',
+      Array.isArray(tags) ? tags.join(' · ') : keywords
+    ].filter(Boolean).join('　·　'),
     text: [value.title, value.body, keywords].join(' ').toLowerCase()
   }
 }
@@ -31,10 +36,12 @@ async function loadIndex(url: string): Promise<SearchEntry[]> {
 export function initSearch(): void {
   const button = document.querySelector<HTMLButtonElement>('#find')
   const url = button?.dataset.url
-  const dialog = document.querySelector('dialog')
+  const dialog = document.querySelector<HTMLDialogElement>('.search-panel')
   const input = dialog?.querySelector('input')
-  const results = dialog?.querySelector('#results')
-  if (!button || !url || !dialog || !input || !results) return
+  const results = dialog?.querySelector<HTMLElement>('#results')
+  const status = dialog?.querySelector('#search-status')
+  if (!button || !url || !dialog || !input || !results || !status) return
+  dialog.querySelector('.close-search')?.addEventListener('click', () => dialog.close())
 
   let pages: SearchEntry[] | undefined
   let loading = false
@@ -46,11 +53,19 @@ export function initSearch(): void {
       if (!page.text.includes(query)) continue
       const link = document.createElement('a')
       link.href = page.url
-      link.textContent = page.title
+      const title = document.createElement('strong')
+      title.textContent = page.title
+      const metadata = document.createElement('small')
+      metadata.textContent = page.metadata
+      link.append(title, metadata)
       links.append(link)
       if (links.childElementCount >= 30) break
     }
-    results.replaceChildren(links.childElementCount ? links : '没有找到相关文章')
+    const count = links.childElementCount
+    status.textContent = count ? (query ? '匹配文章 · ' + count : '最近文章')
+      : '没有找到相关文章，试试其他关键词'
+    results.replaceChildren(links)
+    results.scrollTop = 0
   }
 
   button.addEventListener('click', async () => {
@@ -58,17 +73,39 @@ export function initSearch(): void {
     input.select()
     if (pages || loading) return
     loading = true
-    results.textContent = '正在加载…'
+    status.textContent = '正在加载…'
     try {
       pages = await loadIndex(url)
       filter()
     } catch {
-      results.textContent = '无法加载索引，请关闭后重试。'
+      status.textContent = '无法加载索引，请关闭后重试。'
     } finally {
       loading = false
     }
   })
   input.addEventListener('input', filter)
+  input.addEventListener('keydown', event => {
+    if (event.isComposing) return
+    if (event.key === 'Escape') {
+      event.preventDefault()
+      dialog.close()
+      return
+    }
+    const first = results.querySelector('a')
+    if (event.key === 'Enter') first?.click()
+    if (event.key === 'ArrowDown' && first) {
+      event.preventDefault()
+      first.focus()
+    }
+  })
+  results.addEventListener('keydown', event => {
+    if (!(event.target instanceof HTMLAnchorElement)) return
+    if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return
+    event.preventDefault()
+    const next = event.key === 'ArrowUp' ? event.target.previousElementSibling : event.target.nextElementSibling
+    if (next instanceof HTMLAnchorElement) next.focus()
+    else if (event.key === 'ArrowUp') input.focus()
+  })
   dialog.addEventListener('click', event => {
     if (event.target === dialog) dialog.close()
   })

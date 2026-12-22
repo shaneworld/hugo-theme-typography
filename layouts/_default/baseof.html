@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ if not .IsHome }}{{ .Title }} · {{ end }}{{ site.Title }}</title>
 <meta name="description" content="{{ or .Description (.Summary | plainify) site.Params.description site.Title }}">
+<link rel="icon" href="{{ "favicon.ico" | relURL }}?v=2" sizes="16x16 32x32 48x48">
+<link rel="icon" href="{{ "favicon.svg" | relURL }}?v=2" type="image/svg+xml" sizes="any">
+<link rel="apple-touch-icon" href="{{ "apple-touch-icon.png" | relURL }}?v=2">
 <link rel="canonical" href="{{ .Permalink }}">
 {{ with site.Home.OutputFormats.Get "rss" }}<link rel="alternate" type="application/rss+xml" href="{{ .RelPermalink }}">{{ end }}
 {{ $mode := resources.Get "typography/mode.ts" | js.Build (dict "target" "es2020" "minify" true) }}
@@ -40,5 +43,20 @@
 </aside>
 <main id="main">{{ block "main" . }}{{ end }}</main>
 </div>
-<dialog aria-label="搜索文章"><form method="dialog"><input type="search" autofocus placeholder="搜索标题、正文或标签…" aria-label="关键词"><button aria-label="关闭">×</button></form><div id="results" aria-live="polite"></div></dialog>
+{{ if ne site.Params.search false }}
+<dialog class="search-panel" aria-labelledby="search-title">
+  <div class="search-inner">
+    <header>
+      <h2 id="search-title">搜索文章</h2>
+      <button type="button" class="close-search" aria-label="关闭搜索" title="关闭 (Esc)">{{ partial "icon.html" "close" }}</button>
+    </header>
+    <label class="search-field">
+      {{ partial "icon.html" "search" }}
+      <input type="search" autofocus autocomplete="off" placeholder="输入标题、正文或标签" aria-label="搜索关键词">
+    </label>
+    <div id="search-status" role="status"></div>
+    <div id="results"></div>
+  </div>
+</dialog>
+{{ end }}
 </body></html>

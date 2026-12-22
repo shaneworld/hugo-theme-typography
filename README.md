@@ -2,7 +2,7 @@
 
 一款面向中文写作的 Hugo 博客主题。桌面端把竖排刊头和导航放在右侧，正文铺在细方格纸上。手机端将刊头收至页顶，留出整行宽度给文章。
 
-沿用 [Makito 的 Hexo Typography](https://github.com/sumimakito/hexo-theme-typography) 的视觉设计，以 Hugo 模板、CSS 和 TypeScript 实现，交互脚本由 Hugo 自动编译为浏览器可运行的 JavaScript。使用系统字体，无需 Node.js、外部字体服务或搜索后端。
+沿用 [Makito 的 Hexo Typography](https://github.com/sumimakito/hexo-theme-typography) 的视觉设计，以 Hugo 模板、CSS 和 TypeScript 实现，交互脚本由 Hugo 自动编译为浏览器可运行的 JavaScript。主题自带中文宋体，无需 Node.js、外部字体服务或搜索后端。
 
 [快速预览](#快速预览) · [安装主题](#安装主题) · [配置](#配置) · [写作](#写作) · [图片与图床](#图片与图床) · [发布](#发布) · [参与贡献](#参与贡献)
 
@@ -31,7 +31,7 @@ hugo server --source exampleSite --themesDir ../.. --port 13131 --renderToMemory
 | --- | --- |
 | [Markdown 语法测试](exampleSite/content/posts/markdown.md) | 展开目录，检查嵌套列表、任务清单、表格对齐与脚注回跳 |
 | [代码高亮与复制](exampleSite/content/posts/code.md) | 切换深色模式，复制代码，在窄屏上横向滚动长行 |
-| [旁注与折叠栏](exampleSite/content/posts/components.md) | 展开答案，按 `/` 搜索正文里的“车筐”，按 Esc 关闭 |
+| [旁注与折叠栏](exampleSite/content/posts/components.md) | 展开答案，按 `/` 搜索正文里的“车筐”，用方向键选择结果，按 Enter 打开，按 Esc 关闭 |
 | [多语言混排](exampleSite/content/posts/typography.md) | 对比中、英、日文字形和标点，查看关闭目录后的版式 |
 
 ## 安装主题
@@ -43,7 +43,7 @@ hugo server --source exampleSite --themesDir ../.. --port 13131 --renderToMemory
 ```sh
 hugo new site ../my-blog
 mkdir -p ../my-blog/themes/hugo-theme-typography
-cp -R layouts assets hugo.toml theme.toml LICENSE ../my-blog/themes/hugo-theme-typography/
+cp -R layouts assets static hugo.toml theme.toml LICENSE ../my-blog/themes/hugo-theme-typography/
 cp exampleSite/hugo.toml ../my-blog/
 cp -R exampleSite/content/. ../my-blog/content/
 cd ../my-blog
@@ -83,7 +83,7 @@ search = true
 
 | 设置 | 作用 |
 | --- | --- |
-| `title`、`subtitle`、`seal` | 两个汉字的站名会自动使用短刊头版式，印章建议用两个字。省略副标题或印章即可隐藏对应元素 |
+| `title`、`subtitle`、`seal` | 两个汉字的站名会自动使用短刊头版式，手机端横排显示，屏宽小于 350px 时隐藏英文副标题，印章建议用两个字。省略副标题或印章即可隐藏对应元素 |
 | `author` | 页脚署名，缺省时使用站名 |
 | `mainSections` | 首页、归档和搜索收录的栏目，默认是 `["posts"]`。文章在 `content/blog/` 时改为 `["blog"]` |
 | `search` | 默认开启。设为 `false` 可隐藏搜索按钮并停止生成新索引 |
@@ -104,6 +104,10 @@ weight = 20
 ```
 
 主题界面目前为简体中文，适用于单语言站点。要调整纸色、墨色和方格密度，可将 [main.css](assets/typography/main.css) 复制到站点的 `assets/typography/main.css`，修改开头的颜色变量与 `body` 的 `background-size`。站点同路径文件会覆盖主题样式。CSS 和 JS 依据文件内容生成带指纹的文件名。升级旧版时，请把自定义的样式改动合并到新版的 `assets/typography/main.css`，旧版 `static/typography/` 下的文件不再加载。
+
+手机端的刊头、导航与标题优先使用站点自托管的宋体。首屏常用字使用小型子集，遇到未包含的简体字再加载较大的字库。桌面中文优先使用系统宋体。英文标题优先使用 Songti SC，刊头英文副标题优先使用 Georgia。缺少这些字体的设备自动使用站内的 Crimson Text 半粗体和常规体。正文沿用系统无衬线字体。请保留 `static/typography/fonts/` 下的字体和许可证。
+
+站点图标位于 [static](static/)。默认图标以翻页的轮廓组成「别册」的首字母 B，SVG 版本会随系统深浅色切换。在自己的站点 `static/` 目录放入同名的 `favicon.svg`、`favicon.ico` 和 `apple-touch-icon.png` 即可替换默认图标。
 
 ## 写作
 
@@ -137,6 +141,8 @@ toc: true
 - **目录**默认收录二、三级标题，设置 `toc: false` 可对单篇关闭。文章页还提供阅读进度、预计阅读时间和同栏目相邻文章链接。
 - **代码**用带语言名的围栏代码块，语言标识可写 `python` 或 `js`。复制按钮依赖浏览器剪贴板权限，请使用 localhost 或 HTTPS。
 - **搜索**首次打开时加载公开的全文索引，匹配标题、正文和标签，最多展示 30 条结果。
+
+[查看搜索弹窗截图](images/search.png)
 
 ## 外观与代码块
 
@@ -213,3 +219,7 @@ npm exec --yes --package=typescript@5.9.3 -- tsc --noEmit
 ## 致谢与许可
 
 视觉设计源自 Makito 的 [Hexo Theme Typography](https://github.com/sumimakito/hexo-theme-typography)。本项目采用 [MIT 许可证](LICENSE)，保留原作者版权及许可声明。
+
+字体来自 [Noto Serif SC](https://fontsource.org/fonts/noto-serif-sc)（Fontsource 5.3.2），包括主题裁剪的 Biece Song 子集。字体按 [SIL Open Font License 1.1](static/typography/fonts/OFL.txt) 分发。
+
+英文备选字体 [Crimson Text](https://fontsource.org/fonts/crimson-text)（Fontsource 5.3.1）按 [SIL Open Font License 1.1](static/typography/fonts/Crimson-Text-OFL.txt) 分发。
